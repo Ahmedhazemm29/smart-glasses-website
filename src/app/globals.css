@@ -1,8 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Apple-grade premium palette */
+  --background: #000000;
+  --surface: #0a0a0c;
+  --foreground: #f5f5f7;      /* Apple off-white */
+  --muted: #86868b;           /* Apple secondary gray */
+  --muted-dim: #6e6e73;
+
+  --accent: #2997ff;          /* Apple signature blue */
+  --accent-soft: #5ab0ff;
+  --cyan: #2997ff;            /* kept as alias so legacy refs stay coherent */
+  --cyan-dim: #1d6fd0;
+
+  --glass: rgba(255, 255, 255, 0.045);
+  --glass-border: rgba(255, 255, 255, 0.09);
 }
 
 @theme inline {
@@ -12,15 +24,94 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif;
+  overflow-x: hidden;
+  letter-spacing: -0.01em;
+}
+
+/* Refined, minimal scrollbar */
+::-webkit-scrollbar { width: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.22); }
+::selection { background: rgba(41, 151, 255, 0.3); }
+
+/* Premium frosted glass surface */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* Apple-style headline gradient text (white → soft gray) */
+.text-gradient {
+  background: linear-gradient(180deg, #ffffff 0%, #b8b8be 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: -0.035em;
+}
+
+/* Tight premium display tracking */
+.display { letter-spacing: -0.035em; }
+
+/* Restrained accent glows (no neon) */
+.glow-cyan {
+  text-shadow: 0 0 30px rgba(41, 151, 255, 0.35);
+}
+.glow-box {
+  box-shadow: 0 0 60px -20px rgba(41, 151, 255, 0.4),
+              inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Subtle hairline divider */
+.hairline {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+}
+
+@keyframes scan-line {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+@keyframes pulse-ring {
+  0%   { transform: scale(1);   opacity: 0.8; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+
+/* Premium aurora — slow drifting gradient glows (no particles) */
+@keyframes drift-a {
+  0%, 100% { transform: translate(-8%, -6%) scale(1); }
+  50%      { transform: translate(10%, 8%) scale(1.22); }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate(6%, 8%) scale(1.12); }
+  50%      { transform: translate(-10%, -6%) scale(0.92); }
+}
+@keyframes drift-c {
+  0%, 100% { transform: translate(0, 4%) scale(1); }
+  50%      { transform: translate(6%, -10%) scale(1.25); }
 }
