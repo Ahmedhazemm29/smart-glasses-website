@@ -1,4 +1,4 @@
-import { CanvasBackground, GlassesSection, JetsonSection } from "@/components/CanvasWrapper";
+import { CanvasBackground, GlassesSection, JetsonSection, AutoShowcase } from "@/components/CanvasWrapper";
 import GlassesDemo   from "@/components/sections/GlassesDemo";
 import Features      from "@/components/sections/Features";
 import HowItWorks    from "@/components/sections/HowItWorks";
@@ -10,6 +10,9 @@ export default function Home() {
     <main className="relative">
       {/* Fixed depth-map particle canvas — background for every section */}
       <CanvasBackground />
+
+      {/* Hands-free guided slideshow — auto-starts, pauses on interaction */}
+      <AutoShowcase />
 
       {/* Subtle radial vignette */}
       <div

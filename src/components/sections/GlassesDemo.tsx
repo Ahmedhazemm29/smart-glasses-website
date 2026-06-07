@@ -35,18 +35,21 @@ const MODES: Mode[] = [
     chip: "Object Detection · YOLOv8",
     color: "#30d158",
     ink: "#04140a",
-    scene: "/images/scenes/detect.jpg",
-    alt: "Mechatronics lab with desks, monitors and chairs",
-    caption: "Lab environment mapped. 3 chairs ahead — obstacle zone. Desk with monitors to your left. Path between rows is clear — proceed forward.",
+    scene: "/images/scenes/detect.jpg?v=2",
+    alt: "Mechatronics lab with a row of monitors, chairs and a robot cell",
+    caption: "Lab environment mapped. Workstation with three monitors and chairs directly ahead — obstacle zone. Robotic cell and whiteboard to your right. Aisle on the right is clear — proceed with caution.",
     dur: 7000,
     boxes: [
-      { x: 0.02, y: 0.30, w: 0.12, h: 0.32, label: "monitor",  conf: 0.97 },
-      { x: 0.16, y: 0.27, w: 0.22, h: 0.35, label: "monitor",  conf: 0.95 },
-      { x: 0.37, y: 0.23, w: 0.20, h: 0.38, label: "monitor",  conf: 0.92 },
-      { x: 0.02, y: 0.54, w: 0.86, h: 0.18, label: "desk",     conf: 0.98 },
-      { x: 0.44, y: 0.50, w: 0.15, h: 0.43, label: "chair",    conf: 0.96 },
-      { x: 0.59, y: 0.46, w: 0.14, h: 0.42, label: "chair",    conf: 0.94 },
-      { x: 0.74, y: 0.40, w: 0.12, h: 0.36, label: "chair",    conf: 0.91 },
+      { x: 0.015, y: 0.580, w: 0.145, h: 0.225, label: "monitor",    conf: 0.96 },
+      { x: 0.190, y: 0.565, w: 0.135, h: 0.215, label: "monitor",    conf: 0.95 },
+      { x: 0.345, y: 0.545, w: 0.115, h: 0.190, label: "monitor",    conf: 0.93 },
+      { x: 0.285, y: 0.570, w: 0.150, h: 0.330, label: "chair",      conf: 0.96 },
+      { x: 0.425, y: 0.550, w: 0.145, h: 0.330, label: "chair",      conf: 0.95 },
+      { x: 0.555, y: 0.520, w: 0.140, h: 0.310, label: "chair",      conf: 0.94 },
+      { x: 0.875, y: 0.450, w: 0.090, h: 0.205, label: "chair",      conf: 0.86 },
+      { x: 0.000, y: 0.630, w: 0.660, h: 0.160, label: "desk",       conf: 0.97 },
+      { x: 0.690, y: 0.380, w: 0.075, h: 0.210, label: "robot arm",  conf: 0.90 },
+      { x: 0.885, y: 0.310, w: 0.110, h: 0.135, label: "whiteboard", conf: 0.89 },
     ],
   },
   {
@@ -71,10 +74,10 @@ const MODES: Mode[] = [
     chip: "Path Guidance · Depth + IMU",
     color: "#0a84ff",
     ink: "#ffffff",
-    scene: "/images/scenes/navigate.jpg",
-    alt: "Staircase descending with a handrail on the right",
-    caption: "Staircase ahead, descending. Handrail within reach on your right. Twelve steps down — proceed slowly.",
-    dur: 7000,
+    scene: "/images/scenes/navigate.jpg?v=2",
+    alt: "Campus walkway leading toward the Mechatronics building",
+    caption: "Route active. Continue along the walkway, then turn right and walk 100 metres to reach your destination.",
+    dur: 7500,
   },
 ];
 
@@ -184,9 +187,10 @@ function ReadOverlay({ regions, color, ocr }: { regions: { x: number; y: number;
   );
 }
 
-/* ── NAVIGATE overlay: drawn path + flowing chevrons + cues ───────────────── */
+/* ── NAVIGATE overlay: forward-then-left route + cues ─────────────────────── */
 function NavigateOverlay({ color }: { color: string }) {
-  const PATH = "M53 6 L50 34 L48 60 L47 82 L49 96";
+  // viewBox 0..160 × 0..100 — hug the walkway from the viewer, then turn right across the plaza
+  const PATH = "M92 99 L90 86 L88 78 Q89 74 112 74 L132 74";
   return (
     <div className="absolute inset-0">
       <svg viewBox="0 0 160 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
@@ -198,15 +202,15 @@ function NavigateOverlay({ color }: { color: string }) {
           vectorEffect="non-scaling-stroke" style={{ filter: `drop-shadow(0 0 6px ${color})` }}
           initial={{ pathLength: 0, opacity: 0 }}
           animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ delay: 0.3, duration: 1.4, ease: "easeInOut" }}
+          transition={{ delay: 0.3, duration: 1.5, ease: "easeInOut" }}
         />
-        {/* flowing chevrons */}
-        {[30, 55, 80].map((cy, i) => {
-          const cx = cy === 30 ? 50 : cy === 55 ? 48 : 48;
+        {/* forward chevrons (point up) on the walkway segment */}
+        {[90, 80].map((cy, i) => {
+          const cx = cy === 90 ? 91 : 89;
           return (
             <motion.path
-              key={i}
-              d={`M${cx - 5} ${cy - 3} L${cx} ${cy + 3} L${cx + 5} ${cy - 3}`}
+              key={`f${i}`}
+              d={`M${cx - 5} ${cy + 3} L${cx} ${cy - 3} L${cx + 5} ${cy + 3}`}
               fill="none" stroke={color} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
               animate={{ opacity: [0.15, 1, 0.15] }}
@@ -214,26 +218,48 @@ function NavigateOverlay({ color }: { color: string }) {
             />
           );
         })}
+        {/* turn chevrons (point right) along the bend */}
+        {[104, 120].map((cx, i) => (
+          <motion.path
+            key={`r${i}`}
+            d={`M${cx - 3} 69 L${cx + 3} 74 L${cx - 3} 79`}
+            fill="none" stroke={color} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+            animate={{ opacity: [0.15, 1, 0.15] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut", delay: 0.6 + i * 0.3 }}
+          />
+        ))}
       </svg>
 
-      {/* handrail callout */}
+      {/* distance pill on the forward segment */}
       <motion.div
-        className="absolute right-[6%] top-[26%] rounded-md px-2 py-1 text-[10px] font-semibold backdrop-blur-md"
-        style={{ background: "rgba(8,10,14,0.7)", border: `1px solid ${color}66`, color }}
-        initial={{ opacity: 0, x: 12 }}
+        className="absolute left-[54%] top-[80%] -translate-x-1/2 rounded-md px-2.5 py-1 text-[11px] font-bold tracking-wide backdrop-blur-md"
+        style={{ background: "rgba(8,10,14,0.72)", border: `1px solid ${color}66`, color }}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.7, duration: 0.5 }}
+      >
+        100 m
+      </motion.div>
+
+      {/* turn-right callout near the bend */}
+      <motion.div
+        className="absolute left-[62%] top-[62%] -translate-x-1/2 flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md"
+        style={{ background: "rgba(8,10,14,0.72)", border: `1px solid ${color}66`, color }}
+        initial={{ opacity: 0, x: -12 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 1.1, duration: 0.5 }}
       >
-        handrail · right
+        turn right →
       </motion.div>
 
-      {/* destination pulse at the foot of the stairs */}
+      {/* destination pulse at the path end (right) */}
       <motion.div
         className="absolute"
-        style={{ left: "30%", top: "90%" }}
+        style={{ left: "82.5%", top: "74%" }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
+        transition={{ delay: 1.6 }}
       >
         <span className="relative flex h-4 w-4 -translate-x-1/2 -translate-y-1/2">
           <motion.span
@@ -296,7 +322,7 @@ export default function GlassesDemo() {
   };
 
   return (
-    <section ref={ref} className="relative mx-auto w-full max-w-6xl px-6 py-24 md:py-32">
+    <section ref={ref} data-tour="demo" data-tour-dwell="21000" className="relative mx-auto w-full max-w-6xl px-6 py-24 md:py-32">
       {/* heading */}
       <div className="mb-10 text-center">
         <motion.p

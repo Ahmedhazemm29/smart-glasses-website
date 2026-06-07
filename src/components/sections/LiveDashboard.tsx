@@ -78,7 +78,7 @@ export default function LiveDashboard() {
   const logs = useLogScroll(isInView);
 
   return (
-    <section id="dashboard" ref={ref} className="relative py-32 px-6">
+    <section id="dashboard" ref={ref} data-tour="dashboard" data-tour-dwell="9000" className="relative py-32 px-6">
       {/* Background glow */}
       <div className="pointer-events-none absolute right-0 top-1/3 h-80 w-80 rounded-full bg-cyan-900/10 blur-3xl" />
 

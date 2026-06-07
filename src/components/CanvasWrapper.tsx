@@ -17,6 +17,11 @@ const JetsonShowcase = dynamic(
   { ssr: false, loading: () => null }
 );
 
+const AutoTour = dynamic(() => import("@/components/AutoTour"), {
+  ssr: false,
+  loading: () => null,
+});
+
 export function CanvasBackground() {
   return <HeroCanvas />;
 }
@@ -27,4 +32,8 @@ export function GlassesSection() {
 
 export function JetsonSection() {
   return <JetsonShowcase />;
+}
+
+export function AutoShowcase() {
+  return <AutoTour />;
 }

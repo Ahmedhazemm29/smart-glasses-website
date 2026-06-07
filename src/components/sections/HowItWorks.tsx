@@ -32,7 +32,7 @@ export default function HowItWorks() {
   const isInView = useInView(ref, { once: true, amount: 0.2 });
 
   return (
-    <section id="how-it-works" ref={ref} className="relative py-32 px-6">
+    <section id="how-it-works" ref={ref} data-tour="how" data-tour-dwell="8000" className="relative py-32 px-6">
       {/* Background glow */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-900/10 blur-3xl" />
 

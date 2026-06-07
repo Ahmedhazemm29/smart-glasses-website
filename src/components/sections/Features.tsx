@@ -44,7 +44,7 @@ const cardVariants = {
 
 export default function Features() {
   return (
-    <section id="features" className="relative py-32 px-6">
+    <section id="features" data-tour="features" data-tour-dwell="7000" className="relative py-32 px-6">
       {/* Section label */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}

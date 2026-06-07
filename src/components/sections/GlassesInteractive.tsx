@@ -22,16 +22,19 @@ const PANELS = [
   {
     id: "detect", title: "Object Detection", chip: "YOLOv8 · 60 FPS · On-device",
     color: "#30d158", ink: "#04140a",
-    scene: "/images/scenes/detect.jpg",
-    caption: "Lab environment scanned. 3 chairs ahead — obstacle zone flagged. Desk and monitors detected on left. Path between rows is clear.",
+    scene: "/images/scenes/detect.jpg?v=2",
+    caption: "Lab environment scanned. Workstation with three monitors and chairs ahead — obstacle zone flagged. Robotic cell and whiteboard on the right. Aisle on the right is clear.",
     boxes: [
-      { x: 0.02, y: 0.30, w: 0.12, h: 0.32, label: "monitor", conf: 0.97 },
-      { x: 0.16, y: 0.27, w: 0.22, h: 0.35, label: "monitor", conf: 0.95 },
-      { x: 0.37, y: 0.23, w: 0.20, h: 0.38, label: "monitor", conf: 0.92 },
-      { x: 0.02, y: 0.54, w: 0.86, h: 0.18, label: "desk",    conf: 0.98 },
-      { x: 0.44, y: 0.50, w: 0.15, h: 0.43, label: "chair",   conf: 0.96 },
-      { x: 0.59, y: 0.46, w: 0.14, h: 0.42, label: "chair",   conf: 0.94 },
-      { x: 0.74, y: 0.40, w: 0.12, h: 0.36, label: "chair",   conf: 0.91 },
+      { x: 0.015, y: 0.580, w: 0.145, h: 0.225, label: "monitor",    conf: 0.96 },
+      { x: 0.190, y: 0.565, w: 0.135, h: 0.215, label: "monitor",    conf: 0.95 },
+      { x: 0.345, y: 0.545, w: 0.115, h: 0.190, label: "monitor",    conf: 0.93 },
+      { x: 0.285, y: 0.570, w: 0.150, h: 0.330, label: "chair",      conf: 0.96 },
+      { x: 0.425, y: 0.550, w: 0.145, h: 0.330, label: "chair",      conf: 0.95 },
+      { x: 0.555, y: 0.520, w: 0.140, h: 0.310, label: "chair",      conf: 0.94 },
+      { x: 0.875, y: 0.450, w: 0.090, h: 0.205, label: "chair",      conf: 0.86 },
+      { x: 0.000, y: 0.630, w: 0.660, h: 0.160, label: "desk",       conf: 0.97 },
+      { x: 0.690, y: 0.380, w: 0.075, h: 0.210, label: "robot arm",  conf: 0.90 },
+      { x: 0.885, y: 0.310, w: 0.110, h: 0.135, label: "whiteboard", conf: 0.89 },
     ] as Box[],
   },
   {
@@ -45,8 +48,8 @@ const PANELS = [
   {
     id: "navigate", title: "Path Navigation", chip: "Depth + IMU · Turn-by-turn",
     color: "#0a84ff", ink: "#ffffff",
-    scene: "/images/scenes/navigate.jpg",
-    caption: "Staircase ahead, descending. Handrail on your right. 12 steps — proceed slowly.",
+    scene: "/images/scenes/navigate.jpg?v=2",
+    caption: "Route active. Continue along the walkway, then turn right and walk 100 metres to your destination.",
   },
 ];
 
@@ -62,10 +65,9 @@ function addProcedural(glasses: THREE.Group): THREE.Mesh[] {
   const ringMat    = new THREE.MeshStandardMaterial({ color: 0x282830, metalness: 0.7,  roughness: 0.2  });
   const ribbonMat  = new THREE.MeshStandardMaterial({ color: 0xe69c1e, metalness: 0.1,  roughness: 0.65 });
   const metalMat   = new THREE.MeshStandardMaterial({ color: 0x8a8a92, metalness: 0.85, roughness: 0.22 });
-  const ledMat     = new THREE.MeshStandardMaterial({ color: 0x2997ff, emissive: 0x2997ff, emissiveIntensity: 3.0 });
 
   // Stereo cameras on mount
-  const MOUNT_Y = 0.78; const MOUNT_Z = 0.1125;
+  const MOUNT_Y = 0.60; const MOUNT_Z = 0.1125;
   for (const cx of [-0.625, 0.625]) {
     const grp = new THREE.Group();
     grp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.44*S*40, 0.38*S*40, 0.30*S*40), camBodyMat)));
@@ -79,9 +81,6 @@ function addProcedural(glasses: THREE.Group): THREE.Mesh[] {
     }
     grp.position.set(cx, MOUNT_Y, MOUNT_Z + 0.165); glasses.add(grp);
   }
-  const led = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), ledMat);
-  led.position.set(0, MOUNT_Y + 0.18, MOUNT_Z + 0.06); glasses.add(led);
-
   // ARM accents — matched to arm X = 1.75
   const ARM_X = 1.75; const ARM_Y = 0.0;
   const ARM_OUTER_X = ARM_X + 0.16;
@@ -101,14 +100,15 @@ function addProcedural(glasses: THREE.Group): THREE.Mesh[] {
     buttonMeshes.push(btn);
   }
 
-  // Ribbon cables
+  // Flex cables routed flat along the arm (front hinge → back), near the top edge
   for (let i = 0; i < 2; i++) {
-    const xo = ARM_X + 0.22 + i * 0.09;
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.95, 0.022), ribbonMat);
-    strip.position.set(xo, -0.55, -0.18); strip.rotation.z = -0.04 * (i+1); glasses.add(strip);
-    const plug = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.065), camBodyMat);
-    plug.position.set(xo, -1.03, -0.18); glasses.add(plug);
+    const yo = 0.30 - i * 0.13;
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.07, 1.9), ribbonMat);
+    strip.position.set(ARM_X + 0.155, yo, -1.05); glasses.add(strip);
   }
+  // connector block where the cables meet the frame at the hinge
+  const plug = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.26, 0.16), camBodyMat);
+  plug.position.set(ARM_X + 0.10, 0.235, 0.04); glasses.add(plug);
 
   // Nose bridge + top screws
   const nose = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.12), ringMat);
@@ -195,7 +195,7 @@ function OCROverlay({ color }: { color: string }) {
 
 /* ── Navigate overlay ────────────────────────────────────────────────────── */
 function NavOverlay({ color }: { color: string }) {
-  const PATH = "M53 6 L50 34 L48 60 L47 82 L49 96";
+  const PATH = "M92 99 L90 86 L88 78 Q89 74 112 74 L132 74";
   return (
     <div className="absolute inset-0">
       <svg viewBox="0 0 160 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
@@ -203,22 +203,38 @@ function NavOverlay({ color }: { color: string }) {
         <motion.path d={PATH} fill="none" stroke={color} strokeWidth={3} strokeLinecap="round"
           vectorEffect="non-scaling-stroke" style={{ filter:`drop-shadow(0 0 6px ${color})` }}
           initial={{ pathLength:0, opacity:0 }} animate={{ pathLength:1, opacity:1 }}
-          transition={{ delay:0.3, duration:1.4, ease:"easeInOut" }}
+          transition={{ delay:0.3, duration:1.5, ease:"easeInOut" }}
         />
-        {[{cx:50,cy:30},{cx:48,cy:55},{cx:48,cy:80}].map(({cx,cy},i) => (
-          <motion.path key={i} d={`M${cx-5} ${cy-3} L${cx} ${cy+3} L${cx+5} ${cy-3}`}
+        {/* forward chevrons (point up) */}
+        {[90, 80].map((cy, i) => {
+          const cx = cy === 90 ? 91 : 89;
+          return (
+            <motion.path key={`f${i}`} d={`M${cx-5} ${cy+3} L${cx} ${cy-3} L${cx+5} ${cy+3}`}
+              fill="none" stroke={color} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+              animate={{ opacity:[0.15,1,0.15] }} transition={{ duration:1.5, repeat:Infinity, ease:"easeInOut", delay:i*0.3 }}
+            />
+          );
+        })}
+        {/* turn chevrons (point right) */}
+        {[104, 120].map((cx, i) => (
+          <motion.path key={`r${i}`} d={`M${cx-3} 69 L${cx+3} 74 L${cx-3} 79`}
             fill="none" stroke={color} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
-            animate={{ opacity:[0.15,1,0.15] }} transition={{ duration:1.5, repeat:Infinity, ease:"easeInOut", delay:i*0.3 }}
+            animate={{ opacity:[0.15,1,0.15] }} transition={{ duration:1.5, repeat:Infinity, ease:"easeInOut", delay:0.6+i*0.3 }}
           />
         ))}
       </svg>
-      <motion.div className="absolute right-[6%] top-[26%] rounded-md px-2 py-1 text-[10px] font-semibold backdrop-blur-md"
-        style={{ background:"rgba(8,10,14,0.7)", border:`1px solid ${color}66`, color }}
-        initial={{ opacity:0, x:12 }} animate={{ opacity:1, x:0 }} transition={{ delay:1.1, duration:0.5 }}
-      >handrail · right</motion.div>
-      <motion.div className="absolute" style={{ left:"30%", top:"90%" }}
-        initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:1.5 }}>
+      <motion.div className="absolute left-[54%] top-[80%] -translate-x-1/2 rounded-md px-2.5 py-1 text-[11px] font-bold tracking-wide backdrop-blur-md"
+        style={{ background:"rgba(8,10,14,0.72)", border:`1px solid ${color}66`, color }}
+        initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.7, duration:0.5 }}
+      >100 m</motion.div>
+      <motion.div className="absolute left-[62%] top-[62%] -translate-x-1/2 rounded-md px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md"
+        style={{ background:"rgba(8,10,14,0.72)", border:`1px solid ${color}66`, color }}
+        initial={{ opacity:0, x:-12 }} animate={{ opacity:1, x:0 }} transition={{ delay:1.1, duration:0.5 }}
+      >turn right →</motion.div>
+      <motion.div className="absolute" style={{ left:"82.5%", top:"74%" }}
+        initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:1.6 }}>
         <span className="relative flex h-4 w-4 -translate-x-1/2 -translate-y-1/2">
           <motion.span className="absolute inline-flex h-full w-full rounded-full" style={{ background:color }}
             animate={{ scale:[1,2.4], opacity:[0.7,0] }} transition={{ duration:1.6, repeat:Infinity, ease:"easeOut" }} />
@@ -375,7 +391,7 @@ export default function GlassesInteractive() {
     }, undefined, (e) => { console.error("frame.glb", e); done(); });
 
     loader.load("/models/camera_mount.glb", (gltf) => {
-      const m = gltf.scene; m.scale.setScalar(S); m.position.set(0, 0.78, 0.05);
+      const m = gltf.scene; m.scale.setScalar(S); m.position.set(0, 0.60, 0.05);
       applyMat(m, mountMat); glasses.add(m); done();
     }, undefined, (e) => { console.error("camera_mount.glb", e); done(); });
 
@@ -402,7 +418,7 @@ export default function GlassesInteractive() {
   const panel = activePanel !== null ? PANELS[activePanel] : null;
 
   return (
-    <section className="relative flex min-h-screen flex-col overflow-hidden">
+    <section data-tour="hero" data-tour-dwell="6500" className="relative flex min-h-screen flex-col overflow-hidden">
       <Spotlight size={620} className="z-10" />
 
       {/* Three.js canvas — starts below title text */}

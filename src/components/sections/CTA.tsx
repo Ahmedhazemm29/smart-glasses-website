@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 
 export default function CTA() {
   return (
-    <section className="relative py-40 px-6">
+    <section data-tour="cta" data-tour-dwell="7000" className="relative py-40 px-6">
       {/* Glow backdrop */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <div className="h-96 w-96 rounded-full bg-cyan-900/15 blur-3xl" />

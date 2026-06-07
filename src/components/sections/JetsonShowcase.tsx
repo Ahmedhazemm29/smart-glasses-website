@@ -298,7 +298,7 @@ export default function JetsonShowcase() {
   const feat = FEATURES[active];
 
   return (
-    <section className="relative">
+    <section data-tour="jetson" data-tour-glide="20000" className="relative">
       <div ref={pinRef} className="relative flex h-screen w-full items-center justify-center overflow-hidden">
         {/* Header */}
         <div className="absolute inset-x-0 top-0 z-30 flex items-end justify-between border-b border-cyan-900/20 px-8 py-5">
